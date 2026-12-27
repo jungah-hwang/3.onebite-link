@@ -6,6 +6,7 @@ import { links as initialLinks, type LinkItem } from "@/lib/mock";
 type LinksContextValue = {
   links: LinkItem[];
   addLink: (link: Omit<LinkItem, "id">) => void;
+  removeLink: (id: string) => void;
 };
 
 const LinksContext = createContext<LinksContextValue | null>(null);
@@ -17,8 +18,12 @@ export function LinksProvider({ children }: { children: React.ReactNode }) {
     setLinks((prev) => [{ ...link, id: crypto.randomUUID() }, ...prev]);
   };
 
+  const removeLink = (id: string) => {
+    setLinks((prev) => prev.filter((link) => link.id !== id));
+  };
+
   return (
-    <LinksContext.Provider value={{ links, addLink }}>
+    <LinksContext.Provider value={{ links, addLink, removeLink }}>
       {children}
     </LinksContext.Provider>
   );
