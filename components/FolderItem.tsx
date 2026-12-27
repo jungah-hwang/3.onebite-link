@@ -6,10 +6,13 @@ import { usePathname, useRouter } from "next/navigation";
 import EditFolderModal from "./EditFolderModal";
 import DeleteFolderModal from "./DeleteFolderModal";
 import { useFolders } from "./FoldersProvider";
+import { useLinks } from "./LinksProvider";
 import type { Folder } from "@/lib/mock";
 
 export default function FolderItem({ folder }: { folder: Folder }) {
   const { removeFolder } = useFolders();
+  const { links } = useLinks();
+  const count = links.filter((l) => l.folder === folder.name).length;
   const pathname = usePathname();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -28,7 +31,7 @@ export default function FolderItem({ folder }: { folder: Folder }) {
         className="flex min-w-0 flex-1 items-center justify-between rounded-md px-3 py-1.5 text-sm text-[var(--text)]"
       >
         <span className="truncate">📁 {folder.name}</span>
-        <span className="text-[13px] text-[var(--text-sub)]">{folder.count}</span>
+        <span className="text-[13px] text-[var(--text-sub)]">{count}</span>
       </Link>
       <button
         type="button"

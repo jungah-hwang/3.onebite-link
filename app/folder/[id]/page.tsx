@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import AppLayout from "@/components/AppLayout";
 import LinkGrid from "@/components/LinkGrid";
-import { folders, links } from "@/lib/mock";
+import { folders } from "@/lib/mock";
 
 export default async function FolderPage({
   params,
@@ -12,11 +12,9 @@ export default async function FolderPage({
   const folder = folders.find((f) => f.id === id);
   if (!folder) notFound();
 
-  const folderLinks = links.filter((link) => link.folder === folder.name);
-
   return (
     <AppLayout>
-      <LinkGrid links={folderLinks} />
+      <LinkGrid folderName={folder.name} />
     </AppLayout>
   );
 }
