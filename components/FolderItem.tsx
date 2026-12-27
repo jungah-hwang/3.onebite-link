@@ -1,14 +1,63 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import DeleteFolderModal from "./DeleteFolderModal";
+import { useFolders } from "./FoldersProvider";
 import type { Folder } from "@/lib/mock";
 
 export default function FolderItem({ folder }: { folder: Folder }) {
+  const { removeFolder } = useFolders();
+  const pathname = usePathname();
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+
+  const handleDelete = () => {
+    removeFolder(folder.id);
+    setConfirming(false);
+    if (pathname === `/folder/${folder.id}`) router.push("/");
+  };
+
   return (
-    <Link
-      href={`/folder/${folder.id}`}
-      className="item-hover flex w-full items-center justify-between rounded-md px-3 py-1.5 text-sm text-[var(--text)]"
-    >
-      <span>📁 {folder.name}</span>
-      <span className="text-[13px] text-[var(--text-sub)]">{folder.count}</span>
-    </Link>
+    <div className="group item-hover flex items-center rounded-md">
+      <Link
+        href={`/folder/${folder.id}`}
+        className="flex min-w-0 flex-1 items-center justify-between rounded-md px-3 py-1.5 text-sm text-[var(--text)]"
+      >
+        <span className="truncate">📁 {folder.name}</span>
+        <span className="text-[13px] text-[var(--text-sub)]">{folder.count}</span>
+      </Link>
+      <button
+        type="button"
+        aria-label={`${folder.name} 폴더 삭제`}
+        onClick={() => setConfirming(true)}
+        className="mr-1 shrink-0 rounded p-1 text-[var(--text-sub)] opacity-0 transition-opacity hover:text-[var(--error)] focus-visible:opacity-100 group-hover:opacity-100"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 6h18" />
+          <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          <path d="M10 11v6M14 11v6" />
+        </svg>
+      </button>
+      {confirming && (
+        <DeleteFolderModal
+          folder={folder}
+          onConfirm={handleDelete}
+          onClose={() => setConfirming(false)}
+        />
+      )}
+    </div>
   );
 }
