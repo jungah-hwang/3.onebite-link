@@ -10,12 +10,12 @@ export default function AllButton({
   return (
     <Link
       href="/"
-      className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-        active ? "bg-foreground/10" : "hover:bg-foreground/5"
+      className={`item-hover flex w-full items-center justify-between rounded-md px-3 py-1.5 text-sm font-medium text-[var(--text)] ${
+        active ? "bg-[var(--hover-bg)]" : ""
       }`}
     >
       <span>All</span>
-      <span className="text-foreground/50">{count}</span>
+      <span className="text-[13px] text-[var(--text-sub)]">{count}</span>
     </Link>
   );
 }

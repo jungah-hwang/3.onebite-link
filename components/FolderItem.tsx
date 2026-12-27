@@ -5,10 +5,10 @@ export default function FolderItem({ folder }: { folder: Folder }) {
   return (
     <Link
       href={`/folder/${folder.id}`}
-      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors hover:bg-foreground/5"
+      className="item-hover flex w-full items-center justify-between rounded-md px-3 py-1.5 text-sm text-[var(--text)]"
     >
       <span>📁 {folder.name}</span>
-      <span className="text-foreground/50">{folder.count}</span>
+      <span className="text-[13px] text-[var(--text-sub)]">{folder.count}</span>
     </Link>
   );
 }

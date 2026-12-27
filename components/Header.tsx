@@ -2,8 +2,10 @@ import NewLinkButton from "./NewLinkButton";
 
 export default function Header() {
   return (
-    <header className="flex h-14 items-center justify-between border-b border-foreground/10 px-6">
-      <span className="text-xl font-bold tracking-tight">한입 링크</span>
+    <header className="header-blur sticky top-0 z-10 flex h-12 items-center justify-between border-b border-[var(--border)] bg-[var(--bg)]/80 px-4">
+      <span className="text-base font-semibold text-[var(--text)]">
+        🔖 한입 링크
+      </span>
       <NewLinkButton />
     </header>
   );
