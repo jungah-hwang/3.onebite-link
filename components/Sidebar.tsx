@@ -1,14 +1,12 @@
+"use client";
+
 import AllButton from "./AllButton";
 import FolderList from "./FolderList";
-import type { Folder } from "@/lib/mock";
+import { useFolders } from "./FoldersProvider";
 
-export default function Sidebar({
-  folders,
-  totalCount,
-}: {
-  folders: Folder[];
-  totalCount: number;
-}) {
+export default function Sidebar({ totalCount }: { totalCount: number }) {
+  const { folders } = useFolders();
+
   return (
     <aside className="flex w-56 shrink-0 flex-col gap-6 border-r border-[var(--border)] p-4">
       <AllButton count={totalCount} active />

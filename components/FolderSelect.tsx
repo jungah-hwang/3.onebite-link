@@ -1,6 +1,10 @@
-import type { Folder } from "@/lib/mock";
+"use client";
 
-export default function FolderSelect({ folders }: { folders: Folder[] }) {
+import { useFolders } from "./FoldersProvider";
+
+export default function FolderSelect() {
+  const { folders } = useFolders();
+
   return (
     <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--text)]">
       폴더
