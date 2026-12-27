@@ -7,6 +7,10 @@ type LinksContextValue = {
   links: LinkItem[];
   addLink: (link: Omit<LinkItem, "id">) => void;
   removeLink: (id: string) => void;
+  updateLink: (
+    id: string,
+    changes: Pick<LinkItem, "folder" | "title" | "description">,
+  ) => void;
 };
 
 const LinksContext = createContext<LinksContextValue | null>(null);
@@ -22,8 +26,19 @@ export function LinksProvider({ children }: { children: React.ReactNode }) {
     setLinks((prev) => prev.filter((link) => link.id !== id));
   };
 
+  const updateLink = (
+    id: string,
+    changes: Pick<LinkItem, "folder" | "title" | "description">,
+  ) => {
+    setLinks((prev) =>
+      prev.map((link) => (link.id === id ? { ...link, ...changes } : link)),
+    );
+  };
+
   return (
-    <LinksContext.Provider value={{ links, addLink, removeLink }}>
+    <LinksContext.Provider
+      value={{ links, addLink, removeLink, updateLink }}
+    >
       {children}
     </LinksContext.Provider>
   );
