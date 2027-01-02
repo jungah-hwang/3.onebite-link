@@ -13,6 +13,8 @@ export default function EditFolderModal({
 }) {
   const { renameFolder } = useFolders();
   const [name, setName] = useState(folder.name);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const trimmed = name.trim();
 
   useEffect(() => {
@@ -23,11 +25,14 @@ export default function EditFolderModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!trimmed) return;
-    renameFolder(folder.id, trimmed);
-    onClose();
+    if (!trimmed || saving) return;
+    setSaving(true);
+    setError("");
+    if (await renameFolder(folder.id, trimmed)) return onClose();
+    setError("폴더 이름을 수정하지 못했습니다.");
+    setSaving(false);
   };
 
   return (
@@ -61,6 +66,11 @@ export default function EditFolderModal({
             className="input-field rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-base font-normal text-[var(--text)]"
           />
         </label>
+        {error && (
+          <p role="alert" className="text-sm text-[var(--error)]">
+            {error}
+          </p>
+        )}
         <div className="flex justify-end gap-2">
           <button
             type="button"
@@ -71,10 +81,10 @@ export default function EditFolderModal({
           </button>
           <button
             type="submit"
-            disabled={!trimmed}
+            disabled={!trimmed || saving}
             className="btn-primary rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            저장
+            {saving ? "저장 중..." : "저장"}
           </button>
         </div>
       </form>

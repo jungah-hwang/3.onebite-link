@@ -9,7 +9,7 @@ type FoldersContextValue = {
   isAdding: boolean;
   addFolder: (name: string) => Promise<boolean>;
   removeFolder: (id: string) => void;
-  renameFolder: (id: string, name: string) => void;
+  renameFolder: (id: string, name: string) => Promise<boolean>;
 };
 
 const FoldersContext = createContext<FoldersContextValue | null>(null);
@@ -74,10 +74,22 @@ export function FoldersProvider({ children }: { children: React.ReactNode }) {
     setFolders((prev) => prev.filter((folder) => folder.id !== id));
   };
 
-  const renameFolder = (id: string, name: string) => {
+  const renameFolder = async (id: string, name: string) => {
+    // single()은 수정된 행이 없을 때도 error를 돌려준다.
+    const { error } = await createClient()
+      .from("folders")
+      .update({ name })
+      .eq("id", Number(id))
+      .select("id")
+      .single();
+    if (error) {
+      console.error("폴더 이름을 수정하지 못했습니다.", error);
+      return false;
+    }
     setFolders((prev) =>
       prev.map((folder) => (folder.id === id ? { ...folder, name } : folder)),
     );
+    return true;
   };
 
   return (
