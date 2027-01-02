@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import AuthCard from "@/components/AuthCard";
 import SignupForm from "@/components/SignupForm";
 
@@ -11,6 +12,12 @@ export default function SignupPage() {
   return (
     <AuthCard linkHref="/login" linkText="로그인">
       <SignupForm />
+      <Link
+        href="/privacy"
+        className="self-center text-[13px] text-[var(--text-sub)] hover:underline"
+      >
+        개인정보 처리방침
+      </Link>
     </AuthCard>
   );
 }
