@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import AuthInput from "./AuthInput";
 import Toast from "./Toast";
 import { createClient } from "@/utils/supabase/client";
@@ -18,7 +17,6 @@ const ERROR_MESSAGES: Record<string, string> = {
 const DEFAULT_ERROR = "로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.";
 
 export default function LoginForm() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -50,16 +48,18 @@ export default function LoginForm() {
         password,
       });
       if (error) {
-        return setError(ERROR_MESSAGES[error.code ?? ""] ?? DEFAULT_ERROR);
+        setError(ERROR_MESSAGES[error.code ?? ""] ?? DEFAULT_ERROR);
+      } else {
+        // 로그인 전에 캐시된 리다이렉트가 쓰이지 않도록 전체 새로고침으로 이동한다.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign("/");
+        return; // 이동할 때까지 버튼은 비활성 상태로 둔다.
       }
-      setEmail("");
-      router.push("/");
     } catch {
       setError(DEFAULT_ERROR);
-    } finally {
-      submittingRef.current = false;
-      setLoading(false);
     }
+    submittingRef.current = false;
+    setLoading(false);
   };
 
   return (

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import AuthInput from "./AuthInput";
 import Toast from "./Toast";
 import { createClient } from "@/utils/supabase/client";
@@ -22,7 +21,6 @@ const ERROR_MESSAGES: Record<string, string> = {
 const DEFAULT_ERROR = "회원가입에 실패했습니다. 잠시 후 다시 시도해 주세요.";
 
 export default function SignupForm() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
@@ -59,20 +57,21 @@ export default function SignupForm() {
         password,
       });
       if (error) {
-        return setError(ERROR_MESSAGES[error.code ?? ""] ?? DEFAULT_ERROR);
+        setError(ERROR_MESSAGES[error.code ?? ""] ?? DEFAULT_ERROR);
+      } else if (data.user?.identities?.length === 0) {
+        // 이메일 확인이 켜져 있으면 이미 가입된 이메일도 error 없이 identities만 비어 온다.
+        setError(ERROR_MESSAGES.user_already_exists);
+      } else {
+        // 로그인 전에 캐시된 리다이렉트가 쓰이지 않도록 전체 새로고침으로 이동한다.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign("/");
+        return; // 이동할 때까지 버튼은 비활성 상태로 둔다.
       }
-      // 이메일 확인이 켜져 있으면 이미 가입된 이메일도 error 없이 identities만 비어 온다.
-      if (data.user?.identities?.length === 0) {
-        return setError(ERROR_MESSAGES.user_already_exists);
-      }
-      setEmail("");
-      router.push("/");
     } catch {
       setError(DEFAULT_ERROR);
-    } finally {
-      submittingRef.current = false;
-      setLoading(false);
     }
+    submittingRef.current = false;
+    setLoading(false);
   };
 
   return (
