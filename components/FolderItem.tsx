@@ -18,10 +18,10 @@ export default function FolderItem({ folder }: { folder: Folder }) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
 
-  const handleDelete = () => {
-    removeFolder(folder.id);
-    setConfirming(false);
+  const handleDelete = async () => {
+    if (!(await removeFolder(folder.id))) return false;
     if (pathname === `/folder/${folder.id}`) router.push("/");
+    return true;
   };
 
   return (

@@ -8,7 +8,7 @@ type FoldersContextValue = {
   folders: Folder[];
   isAdding: boolean;
   addFolder: (name: string) => Promise<boolean>;
-  removeFolder: (id: string) => void;
+  removeFolder: (id: string) => Promise<boolean>;
   renameFolder: (id: string, name: string) => Promise<boolean>;
 };
 
@@ -70,8 +70,19 @@ export function FoldersProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const removeFolder = (id: string) => {
+  const removeFolder = async (id: string) => {
+    const { error } = await createClient()
+      .from("folders")
+      .delete()
+      .eq("id", Number(id))
+      .select("id")
+      .single();
+    if (error) {
+      console.error("폴더를 삭제하지 못했습니다.", error);
+      return false;
+    }
     setFolders((prev) => prev.filter((folder) => folder.id !== id));
+    return true;
   };
 
   const renameFolder = async (id: string, name: string) => {
