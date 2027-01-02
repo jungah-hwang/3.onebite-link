@@ -1,20 +1,36 @@
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import AppLayout from "@/components/AppLayout";
 import LinkGrid from "@/components/LinkGrid";
-import { folders } from "@/lib/mock";
+import { createClient } from "@/utils/supabase/server";
 
-export default async function FolderPage({
+async function FolderLinks({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!/^\d+$/.test(id)) notFound();
+
+  const supabase = createClient(await cookies());
+  const { data: folder, error } = await supabase
+    .from("folders")
+    .select("name")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!folder) notFound();
+
+  return <LinkGrid folderName={folder.name} />;
+}
+
+export default function FolderPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
-  const folder = folders.find((f) => f.id === id);
-  if (!folder) notFound();
-
   return (
     <AppLayout>
-      <LinkGrid folderName={folder.name} />
+      <Suspense fallback={<p className="flex-1 p-8">불러오는 중...</p>}>
+        <FolderLinks params={params} />
+      </Suspense>
     </AppLayout>
   );
 }

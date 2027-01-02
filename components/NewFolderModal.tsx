@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { useFolders } from "./FoldersProvider";
 
 export default function NewFolderModal({ onClose }: { onClose: () => void }) {
-  const { addFolder } = useFolders();
+  const { addFolder, isAdding } = useFolders();
   const [name, setName] = useState("");
+  const [error, setError] = useState("");
   const trimmed = name.trim();
 
   useEffect(() => {
@@ -16,11 +17,12 @@ export default function NewFolderModal({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!trimmed) return;
-    addFolder(trimmed);
-    onClose();
+    if (!trimmed || isAdding) return;
+    setError("");
+    if (await addFolder(trimmed)) onClose();
+    else setError("폴더를 추가하지 못했습니다.");
   };
 
   return (
@@ -53,6 +55,11 @@ export default function NewFolderModal({ onClose }: { onClose: () => void }) {
             className="input-field rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-base font-normal text-[var(--text)]"
           />
         </label>
+        {error && (
+          <p role="alert" className="text-sm text-[var(--error)]">
+            {error}
+          </p>
+        )}
         <div className="flex justify-end gap-2">
           <button
             type="button"
@@ -63,10 +70,10 @@ export default function NewFolderModal({ onClose }: { onClose: () => void }) {
           </button>
           <button
             type="submit"
-            disabled={!trimmed}
+            disabled={!trimmed || isAdding}
             className="btn-primary rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            저장
+            {isAdding ? "저장 중..." : "저장"}
           </button>
         </div>
       </form>

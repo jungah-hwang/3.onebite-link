@@ -8,13 +8,6 @@ export type LinkItem = {
   thumbnail?: string;
 };
 
-export const folders: Folder[] = [
-  { id: "dev", name: "개발", count: 4 },
-  { id: "design", name: "디자인", count: 3 },
-  { id: "news", name: "뉴스", count: 2 },
-  { id: "read", name: "나중에 읽기", count: 3 },
-];
-
 export const links: LinkItem[] = [
   { id: "1", title: "Next.js 공식 문서", url: "https://nextjs.org/docs", description: "App Router, 서버 컴포넌트 등 최신 가이드", folder: "개발" },
   { id: "2", title: "React 공식 문서", url: "https://react.dev", description: "React 19 레퍼런스와 튜토리얼", folder: "개발" },

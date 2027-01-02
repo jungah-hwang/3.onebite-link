@@ -1,25 +1,73 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
-import { folders as initialFolders, type Folder } from "@/lib/mock";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import type { Folder } from "@/lib/mock";
+import { createClient } from "@/utils/supabase/client";
 
 type FoldersContextValue = {
   folders: Folder[];
-  addFolder: (name: string) => void;
+  isAdding: boolean;
+  addFolder: (name: string) => Promise<boolean>;
   removeFolder: (id: string) => void;
   renameFolder: (id: string, name: string) => void;
 };
 
 const FoldersContext = createContext<FoldersContextValue | null>(null);
 
-export function FoldersProvider({ children }: { children: React.ReactNode }) {
-  const [folders, setFolders] = useState<Folder[]>(initialFolders);
+const toFolder = (row: { id: number; name: string }): Folder => ({
+  id: String(row.id),
+  name: row.name,
+  count: 0,
+});
 
-  const addFolder = (name: string) => {
-    setFolders((prev) => [
-      ...prev,
-      { id: crypto.randomUUID(), name, count: 0 },
-    ]);
+export function FoldersProvider({ children }: { children: React.ReactNode }) {
+  const [folders, setFolders] = useState<Folder[]>([]);
+  const [isAdding, setIsAdding] = useState(false);
+  // state는 다음 렌더에야 반영되므로, 연속 호출은 ref로 즉시 막는다.
+  const addingRef = useRef(false);
+
+  useEffect(() => {
+    const load = async () => {
+      const { data, error } = await createClient()
+        .from("folders")
+        .select("id, name")
+        .order("created_at")
+        .order("id");
+      if (error) return console.error("폴더를 불러오지 못했습니다.", error);
+
+      const loaded = data.map(toFolder);
+      // 불러오는 동안 추가된 폴더가 있으면 뒤에 유지한다.
+      setFolders((prev) => [
+        ...loaded,
+        ...prev.filter((p) => !loaded.some((f) => f.id === p.id)),
+      ]);
+    };
+    load();
+  }, []);
+
+  const addFolder = async (name: string) => {
+    if (addingRef.current) return false;
+    addingRef.current = true;
+    setIsAdding(true);
+    try {
+      const { data, error } = await createClient()
+        .from("folders")
+        .insert({ name })
+        .select("id, name")
+        .single();
+      if (error) {
+        console.error("폴더를 추가하지 못했습니다.", error);
+        return false;
+      }
+      const added = toFolder(data);
+      setFolders((prev) =>
+        prev.some((f) => f.id === added.id) ? prev : [...prev, added],
+      );
+      return true;
+    } finally {
+      addingRef.current = false;
+      setIsAdding(false);
+    }
   };
 
   const removeFolder = (id: string) => {
@@ -34,7 +82,7 @@ export function FoldersProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <FoldersContext.Provider
-      value={{ folders, addFolder, removeFolder, renameFolder }}
+      value={{ folders, isAdding, addFolder, removeFolder, renameFolder }}
     >
       {children}
     </FoldersContext.Provider>
