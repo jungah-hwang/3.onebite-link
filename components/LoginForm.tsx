@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Image from "next/image";
 import AuthInput from "./AuthInput";
 import Toast from "./Toast";
 import { createClient } from "@/utils/supabase/client";
@@ -34,6 +35,36 @@ export default function LoginForm() {
     },
     [],
   );
+
+  // 카카오 화면에서 뒤로 가기로 돌아오면(bfcache) 잠금이 남아 있으므로 푼다.
+  useEffect(() => {
+    const unlock = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      submittingRef.current = false;
+      setLoading(false);
+    };
+    window.addEventListener("pageshow", unlock);
+    return () => window.removeEventListener("pageshow", unlock);
+  }, []);
+
+  const handleKakaoLogin = async () => {
+    if (submittingRef.current) return;
+
+    submittingRef.current = true;
+    setLoading(true);
+    setError("");
+    try {
+      // 성공하면 카카오 로그인 화면으로 이동한다.
+      const { error } = await createClient().auth.signInWithOAuth({
+        provider: "kakao",
+        options: { redirectTo: `${window.location.origin}/auth/oauth` },
+      });
+      if (!error) return;
+    } catch {}
+    setError("카카오 로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+    submittingRef.current = false;
+    setLoading(false);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,6 +120,20 @@ export default function LoginForm() {
           className="btn-primary rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
         >
           {loading ? "로그인 중..." : "로그인"}
+        </button>
+        <button
+          type="button"
+          onClick={handleKakaoLogin}
+          disabled={loading}
+          className="rounded-md transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Image
+            src="/kakao_login_large_wide.png"
+            alt="카카오 로그인"
+            width={600}
+            height={90}
+            className="h-auto w-full"
+          />
         </button>
       </form>
     </>

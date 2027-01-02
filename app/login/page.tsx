@@ -1,10 +1,33 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import AuthCard from "@/components/AuthCard";
 import LoginForm from "@/components/LoginForm";
 
-export default function LoginPage() {
+async function OAuthError({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+  if (error !== "oauth") return null;
+
+  return (
+    <p role="alert" className="text-sm text-[var(--error)]">
+      소셜 로그인에 실패했습니다. 다시 시도해 주세요.
+    </p>
+  );
+}
+
+export default function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   return (
     <AuthCard linkHref="/signup" linkText="회원가입">
+      <Suspense>
+        <OAuthError searchParams={searchParams} />
+      </Suspense>
       <LoginForm />
       <Link
         href="/forgot-password"
