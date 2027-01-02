@@ -12,7 +12,7 @@ import type { Folder } from "@/lib/mock";
 export default function FolderItem({ folder }: { folder: Folder }) {
   const { removeFolder } = useFolders();
   const { links } = useLinks();
-  const count = links.filter((l) => l.folder === folder.name).length;
+  const count = links.filter((l) => l.folderId === folder.id).length;
   const pathname = usePathname();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);

@@ -3,11 +3,14 @@
 import { useState } from "react";
 import DeleteLinkModal from "./DeleteLinkModal";
 import EditLinkModal from "./EditLinkModal";
+import { useFolders } from "./FoldersProvider";
 import { useLinks } from "./LinksProvider";
 import type { LinkItem } from "@/lib/mock";
 
 export default function LinkCard({ link }: { link: LinkItem }) {
   const { removeLink } = useLinks();
+  const { folders } = useFolders();
+  const folder = folders.find((f) => f.id === link.folderId);
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
 
@@ -31,9 +34,11 @@ export default function LinkCard({ link }: { link: LinkItem }) {
           />
         )}
         <div className="flex flex-col gap-2 p-4">
-          <span className="w-fit rounded bg-[var(--hover-bg)] px-2 py-0.5 text-[13px] text-[var(--text)]">
-            {link.folder}
-          </span>
+          {folder && (
+            <span className="w-fit rounded bg-[var(--hover-bg)] px-2 py-0.5 text-[13px] text-[var(--text)]">
+              {folder.name}
+            </span>
+          )}
           <h3 className="text-base font-semibold text-[var(--text)]">
             {link.title}
           </h3>

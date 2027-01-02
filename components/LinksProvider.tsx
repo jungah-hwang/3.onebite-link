@@ -1,25 +1,82 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
-import { links as initialLinks, type LinkItem } from "@/lib/mock";
+import { createContext, useContext, useEffect, useState } from "react";
+import type { LinkItem } from "@/lib/mock";
+import { createClient } from "@/utils/supabase/client";
 
 type LinksContextValue = {
   links: LinkItem[];
-  addLink: (link: Omit<LinkItem, "id">) => void;
+  addLink: (link: Omit<LinkItem, "id">) => Promise<boolean>;
   removeLink: (id: string) => void;
   updateLink: (
     id: string,
-    changes: Pick<LinkItem, "folder" | "title" | "description">,
+    changes: Pick<LinkItem, "folderId" | "title" | "description">,
   ) => void;
 };
 
 const LinksContext = createContext<LinksContextValue | null>(null);
 
-export function LinksProvider({ children }: { children: React.ReactNode }) {
-  const [links, setLinks] = useState<LinkItem[]>(initialLinks);
+const COLUMNS = "id, url, title, description, thumbnail_url, folder_id";
 
-  const addLink = (link: Omit<LinkItem, "id">) => {
-    setLinks((prev) => [{ ...link, id: crypto.randomUUID() }, ...prev]);
+const toLink = (row: {
+  id: number;
+  url: string;
+  title: string | null;
+  description: string | null;
+  thumbnail_url: string | null;
+  folder_id: number | null;
+}): LinkItem => ({
+  id: String(row.id),
+  url: row.url,
+  title: row.title ?? row.url,
+  description: row.description ?? "",
+  thumbnail: row.thumbnail_url ?? undefined,
+  folderId: row.folder_id === null ? null : String(row.folder_id),
+});
+
+export function LinksProvider({ children }: { children: React.ReactNode }) {
+  const [links, setLinks] = useState<LinkItem[]>([]);
+
+  useEffect(() => {
+    const load = async () => {
+      const { data, error } = await createClient()
+        .from("links")
+        .select(COLUMNS)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false });
+      if (error) return console.error("링크를 불러오지 못했습니다.", error);
+
+      const loaded = data.map(toLink);
+      // 불러오는 동안 추가된 링크가 있으면 앞에 유지한다.
+      setLinks((prev) => [
+        ...prev.filter((p) => !loaded.some((l) => l.id === p.id)),
+        ...loaded,
+      ]);
+    };
+    load();
+  }, []);
+
+  const addLink = async (link: Omit<LinkItem, "id">) => {
+    const { data, error } = await createClient()
+      .from("links")
+      .insert({
+        url: link.url,
+        title: link.title,
+        description: link.description,
+        thumbnail_url: link.thumbnail ?? null,
+        folder_id: link.folderId === null ? null : Number(link.folderId),
+      })
+      .select(COLUMNS)
+      .single();
+    if (error) {
+      console.error("링크를 저장하지 못했습니다.", error);
+      return false;
+    }
+    const added = toLink(data);
+    setLinks((prev) =>
+      prev.some((l) => l.id === added.id) ? prev : [added, ...prev],
+    );
+    return true;
   };
 
   const removeLink = (id: string) => {
@@ -28,7 +85,7 @@ export function LinksProvider({ children }: { children: React.ReactNode }) {
 
   const updateLink = (
     id: string,
-    changes: Pick<LinkItem, "folder" | "title" | "description">,
+    changes: Pick<LinkItem, "folderId" | "title" | "description">,
   ) => {
     setLinks((prev) =>
       prev.map((link) => (link.id === id ? { ...link, ...changes } : link)),

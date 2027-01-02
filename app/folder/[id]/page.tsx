@@ -12,13 +12,13 @@ async function FolderLinks({ params }: { params: Promise<{ id: string }> }) {
   const supabase = createClient(await cookies());
   const { data: folder, error } = await supabase
     .from("folders")
-    .select("name")
+    .select("id")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!folder) notFound();
 
-  return <LinkGrid folderName={folder.name} />;
+  return <LinkGrid folderId={String(folder.id)} />;
 }
 
 export default function FolderPage({

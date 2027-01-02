@@ -19,14 +19,13 @@ export default function EditLinkModal({
 }) {
   const { folders } = useFolders();
   const { updateLink } = useLinks();
-  const [folder, setFolder] = useState(link.folder);
+  const [folder, setFolder] = useState(link.folderId ?? "");
   const [title, setTitle] = useState(link.title);
   const [description, setDescription] = useState(link.description);
   const trimmedTitle = title.trim();
 
-  // 링크의 폴더가 목록에 없더라도(이름 변경 등) 현재 값을 선택지로 유지한다.
-  const folderNames = folders.map((f) => f.name);
-  if (!folderNames.includes(link.folder)) folderNames.unshift(link.folder);
+  // 폴더가 없거나 삭제된 링크는 '폴더 없음'으로 보여준다.
+  const hasFolder = folders.some((f) => f.id === link.folderId);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -40,7 +39,7 @@ export default function EditLinkModal({
     e.preventDefault();
     if (!trimmedTitle) return;
     updateLink(link.id, {
-      folder,
+      folderId: folder || null,
       title: trimmedTitle,
       description: description.trim(),
     });
@@ -73,9 +72,10 @@ export default function EditLinkModal({
             onChange={(e) => setFolder(e.target.value)}
             className={fieldClass}
           >
-            {folderNames.map((name) => (
-              <option key={name} value={name}>
-                {name}
+            {!hasFolder && <option value="">폴더 없음</option>}
+            {folders.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
               </option>
             ))}
           </select>

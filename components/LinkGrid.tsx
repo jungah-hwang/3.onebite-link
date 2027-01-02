@@ -3,10 +3,10 @@
 import LinkCard from "./LinkCard";
 import { useLinks } from "./LinksProvider";
 
-export default function LinkGrid({ folderName }: { folderName?: string }) {
+export default function LinkGrid({ folderId }: { folderId?: string }) {
   const { links } = useLinks();
-  const visible = folderName
-    ? links.filter((link) => link.folder === folderName)
+  const visible = folderId
+    ? links.filter((link) => link.folderId === folderId)
     : links;
 
   return (
