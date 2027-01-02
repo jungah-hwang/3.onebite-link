@@ -2,7 +2,6 @@ import { cookies } from "next/headers";
 import { Suspense } from "react";
 import AppLayout from "@/components/AppLayout";
 import LinkGrid from "@/components/LinkGrid";
-import LogoutButton from "@/components/LogoutButton";
 import { createClient } from "@/utils/supabase/server";
 
 async function AccountEmail() {
@@ -24,7 +23,6 @@ export default function Home() {
           <Suspense>
             <AccountEmail />
           </Suspense>
-          <LogoutButton />
         </div>
         <LinkGrid />
       </div>
