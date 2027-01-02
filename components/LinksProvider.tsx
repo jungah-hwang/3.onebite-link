@@ -7,7 +7,7 @@ import { createClient } from "@/utils/supabase/client";
 type LinksContextValue = {
   links: LinkItem[];
   addLink: (link: Omit<LinkItem, "id">) => Promise<boolean>;
-  removeLink: (id: string) => void;
+  removeLink: (id: string) => Promise<boolean>;
   updateLink: (
     id: string,
     changes: Pick<LinkItem, "folderId" | "title" | "description">,
@@ -79,8 +79,19 @@ export function LinksProvider({ children }: { children: React.ReactNode }) {
     return true;
   };
 
-  const removeLink = (id: string) => {
+  const removeLink = async (id: string) => {
+    const { error } = await createClient()
+      .from("links")
+      .delete()
+      .eq("id", Number(id))
+      .select("id")
+      .single();
+    if (error) {
+      console.error("링크를 삭제하지 못했습니다.", error);
+      return false;
+    }
     setLinks((prev) => prev.filter((link) => link.id !== id));
+    return true;
   };
 
   const updateLink = async (

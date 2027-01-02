@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { LinkItem } from "@/lib/mock";
 
 export default function DeleteLinkModal({
@@ -9,9 +9,21 @@ export default function DeleteLinkModal({
   onClose,
 }: {
   link: LinkItem;
-  onConfirm: () => void;
+  onConfirm: () => Promise<boolean>;
   onClose: () => void;
 }) {
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+
+  // 성공하면 링크 카드와 함께 모달도 사라지므로 실패한 경우만 처리한다.
+  const handleConfirm = async () => {
+    setDeleting(true);
+    setError("");
+    if (await onConfirm()) return;
+    setError("링크를 삭제하지 못했습니다.");
+    setDeleting(false);
+  };
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -41,6 +53,11 @@ export default function DeleteLinkModal({
         <p className="text-sm text-[var(--text)]">
           &lsquo;{link.title}&rsquo; 링크를 정말 삭제할까요?
         </p>
+        {error && (
+          <p role="alert" className="text-sm text-[var(--error)]">
+            {error}
+          </p>
+        )}
         <div className="flex justify-end gap-2">
           <button
             type="button"
@@ -52,10 +69,11 @@ export default function DeleteLinkModal({
           </button>
           <button
             type="button"
-            onClick={onConfirm}
-            className="rounded-md bg-[var(--error)] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+            onClick={handleConfirm}
+            disabled={deleting}
+            className="rounded-md bg-[var(--error)] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
           >
-            삭제
+            {deleting ? "삭제 중..." : "삭제"}
           </button>
         </div>
       </div>
