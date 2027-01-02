@@ -11,7 +11,7 @@ type LinksContextValue = {
   updateLink: (
     id: string,
     changes: Pick<LinkItem, "folderId" | "title" | "description">,
-  ) => void;
+  ) => Promise<boolean>;
 };
 
 const LinksContext = createContext<LinksContextValue | null>(null);
@@ -83,13 +83,29 @@ export function LinksProvider({ children }: { children: React.ReactNode }) {
     setLinks((prev) => prev.filter((link) => link.id !== id));
   };
 
-  const updateLink = (
+  const updateLink = async (
     id: string,
     changes: Pick<LinkItem, "folderId" | "title" | "description">,
   ) => {
+    const { folderId, title, description } = changes;
+    const { error } = await createClient()
+      .from("links")
+      .update({
+        folder_id: folderId === null ? null : Number(folderId),
+        title,
+        description,
+      })
+      .eq("id", Number(id))
+      .select("id")
+      .single();
+    if (error) {
+      console.error("링크를 수정하지 못했습니다.", error);
+      return false;
+    }
     setLinks((prev) =>
       prev.map((link) => (link.id === id ? { ...link, ...changes } : link)),
     );
+    return true;
   };
 
   return (

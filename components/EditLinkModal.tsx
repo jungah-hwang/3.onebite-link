@@ -22,6 +22,8 @@ export default function EditLinkModal({
   const [folder, setFolder] = useState(link.folderId ?? "");
   const [title, setTitle] = useState(link.title);
   const [description, setDescription] = useState(link.description);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const trimmedTitle = title.trim();
 
   // 폴더가 없거나 삭제된 링크는 '폴더 없음'으로 보여준다.
@@ -35,15 +37,19 @@ export default function EditLinkModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!trimmedTitle) return;
-    updateLink(link.id, {
+    if (!trimmedTitle || saving) return;
+    setSaving(true);
+    setError("");
+    const saved = await updateLink(link.id, {
       folderId: folder || null,
       title: trimmedTitle,
       description: description.trim(),
     });
-    onClose();
+    if (saved) return onClose();
+    setError("링크를 수정하지 못했습니다.");
+    setSaving(false);
   };
 
   return (
@@ -99,6 +105,11 @@ export default function EditLinkModal({
             className={`${fieldClass} resize-none`}
           />
         </label>
+        {error && (
+          <p role="alert" className="text-sm text-[var(--error)]">
+            {error}
+          </p>
+        )}
         <div className="flex justify-end gap-2">
           <button
             type="button"
@@ -109,10 +120,10 @@ export default function EditLinkModal({
           </button>
           <button
             type="submit"
-            disabled={!trimmedTitle}
+            disabled={!trimmedTitle || saving}
             className="btn-primary rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            저장
+            {saving ? "저장 중..." : "저장"}
           </button>
         </div>
       </form>
