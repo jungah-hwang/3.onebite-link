@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import AuthCard from "@/components/AuthCard";
 import LoginForm from "@/components/LoginForm";
+
+export const metadata: Metadata = {
+  title: "로그인",
+  description: "로그인하고 저장한 링크를 확인하세요.",
+};
 
 async function OAuthError({
   searchParams,

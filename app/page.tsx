@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import AppLayout from "@/components/AppLayout";
 import LinkGrid from "@/components/LinkGrid";
 import { createClient } from "@/utils/supabase/server";
+
+export const metadata: Metadata = {
+  title: "전체 링크",
+  description: "저장한 링크를 한곳에서 모아 보세요.",
+};
 
 async function AccountEmail() {
   const supabase = createClient(await cookies());
