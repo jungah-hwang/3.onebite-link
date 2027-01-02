@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect } from "react";
 import type { LinkItem } from "@/lib/mock";
 import { createClient } from "@/utils/supabase/client";
+import { useUserId, useUserList } from "./UserProvider";
 
 type LinksContextValue = {
   links: LinkItem[];
@@ -35,13 +36,16 @@ const toLink = (row: {
 });
 
 export function LinksProvider({ children }: { children: React.ReactNode }) {
-  const [links, setLinks] = useState<LinkItem[]>([]);
+  const userId = useUserId();
+  const [links, setLinks] = useUserList<LinkItem>(userId);
 
   useEffect(() => {
+    if (!userId) return;
     const load = async () => {
       const { data, error } = await createClient()
         .from("links")
         .select(COLUMNS)
+        .eq("user_id", userId)
         .order("created_at", { ascending: false })
         .order("id", { ascending: false });
       if (error) return console.error("링크를 불러오지 못했습니다.", error);
@@ -54,7 +58,7 @@ export function LinksProvider({ children }: { children: React.ReactNode }) {
       ]);
     };
     load();
-  }, []);
+  }, [userId, setLinks]);
 
   const addLink = async (link: Omit<LinkItem, "id">) => {
     const { data, error } = await createClient()

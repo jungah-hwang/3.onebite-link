@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import AppLayout from "@/components/AppLayout";
 import LinkGrid from "@/components/LinkGrid";
@@ -10,10 +10,13 @@ async function FolderLinks({ params }: { params: Promise<{ id: string }> }) {
   if (!/^\d+$/.test(id)) notFound();
 
   const supabase = createClient(await cookies());
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) redirect("/login");
   const { data: folder, error } = await supabase
     .from("folders")
     .select("id")
     .eq("id", id)
+    .eq("user_id", auth.claims.sub)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!folder) notFound();

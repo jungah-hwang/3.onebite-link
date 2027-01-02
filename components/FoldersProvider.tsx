@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Folder } from "@/lib/mock";
 import { createClient } from "@/utils/supabase/client";
+import { useUserId, useUserList } from "./UserProvider";
 
 type FoldersContextValue = {
   folders: Folder[];
@@ -21,16 +22,19 @@ const toFolder = (row: { id: number; name: string }): Folder => ({
 });
 
 export function FoldersProvider({ children }: { children: React.ReactNode }) {
-  const [folders, setFolders] = useState<Folder[]>([]);
+  const userId = useUserId();
+  const [folders, setFolders] = useUserList<Folder>(userId);
   const [isAdding, setIsAdding] = useState(false);
   // state는 다음 렌더에야 반영되므로, 연속 호출은 ref로 즉시 막는다.
   const addingRef = useRef(false);
 
   useEffect(() => {
+    if (!userId) return;
     const load = async () => {
       const { data, error } = await createClient()
         .from("folders")
         .select("id, name")
+        .eq("user_id", userId)
         .order("created_at")
         .order("id");
       if (error) return console.error("폴더를 불러오지 못했습니다.", error);
@@ -43,7 +47,7 @@ export function FoldersProvider({ children }: { children: React.ReactNode }) {
       ]);
     };
     load();
-  }, []);
+  }, [userId, setFolders]);
 
   const addFolder = async (name: string) => {
     if (addingRef.current) return false;
